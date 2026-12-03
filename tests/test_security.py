@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from assistant_api.db import Repository, init_db, make_engine
 from assistant_api.main import create_app
-from assistant_core.guard import looks_like_injection
+from assistant_core.guard import is_injection_request as looks_like_injection
 from assistant_core.models import Message
 
 
