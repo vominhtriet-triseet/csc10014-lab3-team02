@@ -89,11 +89,9 @@ class StubLLM:
                 }
             )
 
-        first_sentence = re.split(r"(?<=\.)\s", m.group(3))[0]
-
         return json.dumps(
             {
-                "answer": f"According to {m.group(2)}: {first_sentence}",
+                "answer": f"According to {m.group(2)}: {m.group(3)}",
                 "source_ids": [m.group(1)],
                 "confidence": 0.7,
                 "abstain": False,
