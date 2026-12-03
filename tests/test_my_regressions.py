@@ -36,9 +36,7 @@ def rag_service(settings):
 
 
 def test_thesis_question_with_118_credits_explains_120_credit_threshold(rag_service):
-    response = rag_service.handle(
-        Message(text="Can I register my thesis with 118 credits?")
-    )
+    response = rag_service.handle(Message(text="Can I register my thesis with 118 credits?"))
 
     assert response.intent is Intent.RULE
     assert "H26#5.3" in [source.id for source in response.sources]
@@ -57,9 +55,7 @@ def test_lost_student_card_gives_replacement_office_and_fee(rag_service):
 
 
 def test_tuition_includes_two_retake_credits_in_total(service):
-    response = service.handle(
-        Message(text="Tuition for 18 credits and 2 retake")
-    )
+    response = service.handle(Message(text="Tuition for 18 credits and 2 retake"))
 
     assert response.intent is Intent.FEE
     assert response.answer == "Your tuition is 9,450,000 VND"
