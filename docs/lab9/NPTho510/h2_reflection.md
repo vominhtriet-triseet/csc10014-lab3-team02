@@ -1,0 +1,1 @@
+Our project follows the **Build, Release, Run** factor by using GitHub Actions to test the code and build Docker images. Docker Compose runs the API and UI containers, allowing reproducible deployments and easy rollback to previous versions.
