@@ -1,23 +1,34 @@
-name: Python checks
+name: CI
 
 on:
   push:
+    branches: [main, "lab09/**", "test/**"]  # lab09/**: CI chạy khi push, kể cả khi PR bị conflict
   pull_request:
 
 jobs:
-  test-and-lint:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install --upgrade pip
-      - run: pip install -r requirements.txt
-      - run: pip install -e .
-      - run: ruff check .
-      - run: ruff format --check .
-      - run: pytest -q
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+      - name: Lint
+        run: ruff check .
+      - name: Format
+        run: ruff format --check .
+      - name: Unit and integration tests
+        run: pytest -q
+      - name: Red-team suite
+        run: python redteam/run_redteam.py
+      - name: Evaluation (offline stub model)
+        run: python eval/compare_paths.py
 
   # The database code (R1-R2) is tested by tests/test_db.py and tests/test_api.py in the job above.
   sql-practice:
@@ -35,3 +46,18 @@ jobs:
           python check.py | tee check.txt
           pytest -q test_school_repo.py
           grep -q "Score: 15/15" check.txt
+
+  docker:
+    needs: test                      # only build images if the tests passed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API image
+        run: docker build -t study-assistant-api:${{ github.sha }} .
+      - name: Build UI image
+        run: docker build -f Dockerfile.ui -t study-assistant-ui:${{ github.sha }} .
+      - name: Smoke test the API container
+        run: |
+          docker run -d --name api -p 8000:8000 study-assistant-api:${{ github.sha }}
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8000/health && break; sleep 1; done
+          curl -fs -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -d '{"message":"hi"}'
