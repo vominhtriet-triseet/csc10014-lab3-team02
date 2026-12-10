@@ -56,6 +56,26 @@ uvicorn hello_api:app --reload
 pytest -q test_hello_api.py
 ```
 
+## Run with Docker (Lab 9)
+
+```bash
+cp .env.example .env               # secrets stay on your machine, never in the image
+docker compose up --build          # UI http://localhost:8501, API http://localhost:8000/docs
+docker compose ps                  # api should be "healthy"
+docker compose down                # stop; the database volume is kept (down -v deletes it)
+```
+
+API image only:
+
+```bash
+docker build -t study-assistant-api:0.9 .
+docker run --rm -p 8000:8000 --env-file .env -e DATABASE_URL=sqlite:////data/assistant.db study-assistant-api:0.9
+```
+
+`DATABASE_URL` is overridden because `.env.example` points at `./assistant.db`, which the
+non-root container user cannot write. Self-check without Docker: `pip install pyyaml` then
+`python scripts/check_lab9.py`. Start, health checks and rollback: [docs/runbook.md](docs/runbook.md).
+
 ## Quality checks
 
 ```bash
