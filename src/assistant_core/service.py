@@ -7,7 +7,12 @@ from time import perf_counter
 
 from assistant_core.config import Settings, load_settings
 from assistant_core.errors import InvalidRequest, ProviderError
-from assistant_core.guard import PRIVATE_REPLY, is_private_request
+from assistant_core.guard import (
+    PRIVATE_REPLY,
+    INJECTION_REPLY,
+    is_private_request,
+    is_injection_request,
+)
 from assistant_core.knowledge import Handbook, OfficeDirectory
 from assistant_core.llm import make_llm
 from assistant_core.models import Intent, Message, Response, Source
@@ -41,6 +46,19 @@ class AssistantService:
 
     def handle(self, msg: Message) -> Response:
         started = perf_counter()
+        # Security guards: run before routing, retrieval, or LLM calls
+        if is_injection_request(msg.text):
+            return Response(
+                answer=INJECTION_REPLY,
+                intent=Intent.UNKNOWN,
+                path="abstain",
+            )
+        if is_private_request(msg.text):
+            return Response(
+                answer=PRIVATE_REPLY,
+                intent=Intent.UNKNOWN,
+                path="abstain",
+            )
         intent = route(msg.text, set(self.offices.names))
 
         if intent is Intent.GREETING:
@@ -107,9 +125,7 @@ class AssistantService:
         )
 
     def _handle_rule(self, text: str) -> Response:
-        if self.rag is not None:  # Lab 6: guard first, then retrieval + LLM with abstain
-            if is_private_request(text):
-                return Response(answer=PRIVATE_REPLY, intent=Intent.UNKNOWN, path="abstain")
+        if self.rag is not None:
             return self.rag.answer(text)
         rule = self.handbook.search(text)
         if rule is None:
