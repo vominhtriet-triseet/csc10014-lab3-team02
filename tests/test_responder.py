@@ -25,8 +25,7 @@ def sample_rule() -> DummyRule:
         id="H26-5.3",
         title="Thesis registration",
         text=(
-            "Students may register a thesis when they have at least 120 accumulated credits "
-            "and a GPA of at least 2.0."
+            "Students may register a thesis when they have at least 120 accumulated credits and a GPA of at least 2.0."
         ),
     )
 

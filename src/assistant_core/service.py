@@ -8,10 +8,10 @@ from time import perf_counter
 from assistant_core.config import Settings, load_settings
 from assistant_core.errors import InvalidRequest, ProviderError
 from assistant_core.guard import (
-    PRIVATE_REPLY,
     INJECTION_REPLY,
-    is_private_request,
+    PRIVATE_REPLY,
     is_injection_request,
+    is_private_request,
 )
 from assistant_core.knowledge import Handbook, OfficeDirectory
 from assistant_core.llm import make_llm

@@ -38,3 +38,9 @@ extend-exclude = ["practice"]  # warm-up files from public_materials, kept as gi
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "BLE"]
+
+[tool.ruff.format]
+exclude = [
+    "worksheets/BUG-01.md",
+    "worksheets/BUG-02.md",
+]
